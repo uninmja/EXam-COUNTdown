@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compte à Rebours Examens — Événement Holographique</title>
+    <!-- PWA & Mobile Web App Meta Tags -->
+    <meta name="theme-color" content="#1a243b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Examens">
+    <link rel="apple-touch-icon" id="pwa-apple-icon" href="">
+    <link rel="icon" id="pwa-favicon" type="image/svg+xml" href="">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (hologram), Rajdhani (tech labels), Inter (HUD) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #1a243b;
+            color: #f8fafc;
+        }
+
+        /* Dramatic daylight-to-dusk sky gradient */
+        .sky-backdrop {
+            background: linear-gradient(
+                180deg,
+                #223254 0%,
+                #3c5685 26%,
+                #6e7fa3 48%,
+                #c48e78 72%,
+                #6d433e 90%,
+                #2b1e24 100%
+            );
+        }
+
+        /* Drifting volumetric clouds */
+        @keyframes drift-cloud {
+            0% { transform: translateX(-25vw); }
+            100% { transform: translateX(125vw); }
+        }
+        .cloud {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(2px);
+            background: radial-gradient(circle at 40% 35%, rgba(255, 244, 232, 0.72), rgba(190, 198, 222, 0.42) 55%, rgba(120, 132, 165, 0) 80%);
+            animation: drift-cloud linear infinite;
+            pointer-events: none;
+        }
+
+        /* Rising volcano smoke plumes */
+        @keyframes smoke-rise {
+            0% {
+                transform: translate(-50%, 0) scale(0.45);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.72;
+            }
+            65% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translate(calc(-50% - 95px), -340px) scale(2.8);
+                opacity: 0;
+            }
+        }
+        .smoke-puff {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 45%, rgba(56, 48, 52, 0.92), rgba(30, 26, 32, 0.78) 55%, rgba(18, 16, 20, 0) 78%);
+            filter: blur(6px);
+            animation: smoke-rise linear infinite;
+            pointer-events: none;
+        }
+
+        /* Lava rim glow pulse */
+        @keyframes lava-pulse {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        .lava-glow {
+            animation: lava-pulse 3.2s ease-in-out infinite;
+        }
+
+        /* Volumetric projection beams from bunker core */
+        .beam-cone {
+            position: absolute;
+            bottom: 138px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(74vw, 680px);
+            height: 62vh;
+            background: conic-gradient(
+                from 180deg at 50% 100%,
+                transparent 150deg,
+                rgba(255, 136, 28, 0.22) 160deg,
+                rgba(255, 72, 24, 0.42) 172deg,
+                rgba(255, 204, 77, 0.65) 180deg,
+                rgba(255, 72, 24, 0.42) 188deg,
+                rgba(255, 136, 28, 0.22) 200deg,
+                transparent 210deg
+            );
+            filter: blur(5px);
+            clip-path: polygon(0 0, 100% 0, 52% 100%, 48% 100%);
+            pointer-events: none;
+            transition: filter 0.2s ease, opacity 0.2s ease;
+        }
+
+        .beam-ray {
+            position: absolute;
+            bottom: 138px;
+            left: 50%;
+            width: 3px;
+            height: 58vh;
+            transform-origin: bottom center;
+            background: linear-gradient(to top, rgba(255, 232, 160, 0.95), rgba(255, 120, 20, 0.45) 45%, rgba(255, 30, 30, 0));
+            filter: blur(1px);
+            pointer-events: none;
+            animation: ray-flicker 2.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes ray-flicker {
+            0% { opacity: 0.45; }
+            50% { opacity: 0.92; }
+            100% { opacity: 0.6; }
+        }
+
+        /* Red aura behind the floating hologram */
+        .hologram-aura {
+            background: radial-gradient(
+                circle,
+                rgba(255, 22, 22, 0.85) 0%,
+                rgba(220, 16, 16, 0.48) 38%,
+                rgba(140, 0, 0, 0) 72%
+            );
+            filter: blur(18px);
+            animation: aura-pulse 2.4s ease-in-out infinite;
+        }
+        @keyframes aura-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        /* Hologram floating 3D container */
+        @keyframes holo-float {
+            0%, 100% { transform: translateY(0px) perspective(900px) rotateX(4deg); }
+            50% { transform: translateY(-9px) perspective(900px) rotateX(2deg); }
+        }
+        .hologram-stage {
+            animation: holo-float 4.8s ease-in-out infinite;
+        }
+
+        /* Scanlines overlay on hologram */
+        .holo-scanlines {
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0) 0px,
+                rgba(0, 0, 0, 0) 2px,
+                rgba(255, 40, 40, 0.16) 3px,
+                rgba(0, 0, 0, 0.22) 4px
+            );
+        }
+
+        /* Neon amber/orange digits */
+        .holo-digit {
+            font-family: 'Orbitron', sans-serif;
+            color: #ffe875;
+            text-shadow:
+                0 0 8px rgba(255, 200, 50, 0.95),
+                0 0 22px rgba(255, 102, 0, 0.9),
+                0 0 42px rgba(255, 20, 20, 0.85);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .holo-label {
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 8px rgba(255, 80, 40, 0.95);
+        }
+
+        /* Digit tick flicker */
+        @keyframes digit-pulse {
+            0% { transform: scale(1); filter: brightness(1); }
+            35% { transform: scale(1.06); filter: brightness(1.45); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        .digit-tick {
+            animation: digit-pulse 0.26s ease-out;
+        }
+
+        /* Beam surge / glitch when switching exams */
+        @keyframes holo-glitch {
+            0% { transform: translate(0, 0) scale(1); filter: brightness(1) hue-rotate(0deg); }
+            20% { transform: translate(-6px, 2px) scale(1.05); filter: brightness(2.2) hue-rotate(-15deg); }
+            45% { transform: translate(5px, -3px) scale(0.96); filter: brightness(1.8) hue-rotate(15deg); }
+            70% { transform: translate(-2px, 1px) scale(1.02); filter: brightness(1.4); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1) hue-rotate(0deg); }
+        }
+        .glitch-active {
+            animation: holo-glitch 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        .beam-surge {
+            filter: blur(2px) brightness(1.9) !important;
+            opacity: 1 !important;
+        }
+
+        /* Bunker core pulsing ring */
+        @keyframes ring-pulse {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .core-ring-pulse {
+            transform-origin: center;
+            animation: ring-pulse 1.8s ease-in-out infinite;
+        }
+
+        /* Glassmorphic HUD */
+        .hud-glass {
+            background: rgba(12, 16, 28, 0.58);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        /* Hide scrollbars inside horizontal HUD */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Cinematic mode hides UI */
+        body.cinematic-mode .hud-element {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+        .hud-element {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+    </style>
+</head>
+<body class="relative select-none">
+
+    <!-- FULL-SCREEN ANIMATED SCENE -->
+    <div id="scene" class="fixed inset-0 sky-backdrop overflow-hidden">
+
+        <!-- Drifting Volumetric Clouds -->
+        <div class="cloud w-72 h-24 top-[10%]" style="animation-duration: 75s; animation-delay: -10s;"></div>
+        <div class="cloud w-96 h-28 top-[18%]" style="animation-duration: 95s; animation-delay: -45s; opacity: 0.85;"></div>
+        <div class="cloud w-64 h-20 top-[6%]" style="animation-duration: 62s; animation-delay: -28s; opacity: 0.65;"></div>
+        <div class="cloud w-80 h-24 top-[26%]" style="animation-duration: 84s; animation-delay: -60s; opacity: 0.72;"></div>
+
+        <!-- Erupting Volcano Smoke Plumes -->
+        <div id="smoke-container" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Distant Mountain Range + Erupting Volcano SVG -->
+        <svg class="absolute bottom-[16%] left-0 w-full h-[58%] pointer-events-none" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice">
+            <defs>
+                <linearGradient id="farMtn" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4e5d7e" />
+                    <stop offset="100%" stop-color="#2c3347" />
+                </linearGradient>
+                <linearGradient id="volcanoGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2d2630" />
+                    <stop offset="45%" stop-color="#221e28" />
+                    <stop offset="100%" stop-color="#15131a" />
+                </linearGradient>
+                <linearGradient id="snowPeak" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#d8e2f5" />
+                    <stop offset="100%" stop-color="#6b7da1" />
+                </linearGradient>
+                <radialGradient id="craterGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffdd66" stop-opacity="1" />
+                    <stop offset="35%" stop-color="#ff4d1a" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#ff0000" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+
+            <!-- Far ridges -->
+            <path d="M0,380 L140,290 L290,340 L480,240 L670,330 L850,210 L1020,270 L1210,165 L1440,290 L1440,500 L0,500 Z" fill="url(#farMtn)" opacity="0.65" />
+
+            <!-- Erupting Volcano -->
+            <g>
+                <!-- Glowing Crater Aura -->
+                <ellipse cx="905" cy="145" rx="75" ry="38" fill="url(#craterGlow)" class="lava-glow" />
+                <!-- Volcano Body -->
+                <path d="M690,460 L855,148 L955,148 L1135,460 Z" fill="url(#volcanoGrad)" />
+                <!-- Glowing Lava Rim -->
+                <path d="M855,148 Q905,168 955,148 Q905,134 855,148 Z" fill="#ff551a" class="lava-glow" />
+                <!-- Lava Vein -->
+                <path d="M895,155 Q888,210 904,255 Q912,285 900,320" stroke="#ff6b1a" stroke-width="4" fill="none" opacity="0.85" stroke-linecap="round" class="lava-glow" />
+            </g>
+
+            <!-- Jagged Snowy Peak to the Right -->
+            <path d="M980,460 L1145,105 L1255,215 L1440,360 L1440,460 Z" fill="#3a445d" />
+            <path d="M1145,105 L1195,156 L1158,162 L1132,148 Z" fill="url(#snowPeak)" opacity="0.9" />
+            <path d="M1145,105 L1085,235 L1128,195 Z" fill="#6b7a99" opacity="0.55" />
+        </svg>
+
+        <!-- Rolling Hills & Valley Foreground -->
+        <svg class="absolute bottom-0 left-0 w-full h-[36%] pointer-events-none" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="hillLeft" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4e6328" />
+                    <stop offset="100%" stop-color="#1e2812" />
+                </linearGradient>
+                <linearGradient id="hillRight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3e5222" />
+                    <stop offset="100%" stop-color="#17200e" />
+                </linearGradient>
+                <linearGradient id="valleyFloor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5d4226" />
+                    <stop offset="55%" stop-color="#3a2819" />
+                    <stop offset="100%" stop-color="#19120e" />
+                </linearGradient>
+            </defs>
+            <!-- Left & Right rolling hills -->
+            <path d="M0,120 Q280,25 560,165 L560,320 L0,320 Z" fill="url(#hillLeft)" />
+            <path d="M880,175 Q1160,40 1440,130 L1440,320 L880,320 Z" fill="url(#hillRight)" />
+            <!-- Warm dirt platform / crater valley floor -->
+            <path d="M0,220 Q360,185 720,195 Q1080,185 1440,225 L1440,320 L0,320 Z" fill="url(#valleyFloor)" />
+            <!-- Warm light bounce on ground under bunker -->
+            <ellipse cx="720" cy="225" rx="340" ry="62" fill="rgba(255, 110, 30, 0.28)" />
+        </svg>
+
+        <!-- HTML5 Canvas for Ambient Floating Embers & Dust Particles -->
+        <canvas id="embers-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- VOLUMETRIC PROJECTION BEAMS -->
+        <div id="beam-cone" class="beam-cone"></div>
+        <div class="beam-ray" style="transform: translateX(-50%) rotate(-14deg); animation-delay: 0s;"></div>
+        <div class="beam-ray" style="transform: translateX(-50%) rotate(-7deg); animation-delay: -0.7s;"></div>
+        <div class="beam-ray" style="transform: translateX(-50%) rotate(0deg); animation-delay: -1.4s; width: 5px;"></div>
+        <div class="beam-ray" style="transform: translateX(-50%) rotate(7deg); animation-delay: -0.3s;"></div>
+        <div class="beam-ray" style="transform: translateX(-50%) rotate(14deg); animation-delay: -1.1s;"></div>
+
+        <!-- GIANT FLOATING HOLOGRAPHIC COUNTDOWN -->
+        <div class="absolute inset-x-0 bottom-[225px] sm:bottom-[235px] flex flex-col items-center justify-center pointer-events-none px-4 z-10">
+            <!-- Red energy aura -->
+            <div class="hologram-aura absolute w-[320px] sm:w-[540px] h-[200px] sm:h-[260px] rounded-full"></div>
+
+            <div id="hologram-stage" class="hologram-stage relative flex flex-col items-center text-center">
+                <!-- Active Exam Badge & Title -->
+                <div id="holo-urgency-badge" class="mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border border-amber-400/50 bg-red-950/60 text-amber-200 shadow-[0_0_16px_rgba(255,40,0,0.45)]">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    <span id="holo-urgency-text">Prochain Événement</span>
+                </div>
+
+                <h1 id="holo-exam-title" class="text-lg sm:text-2xl md:text-3xl font-extrabold uppercase tracking-wider text-amber-100 drop-shadow-[0_0_14px_rgba(255,60,20,0.95)] max-w-2xl leading-tight mb-2">
+                    Interactive System
+                </h1>
+
+                <!-- Hologram Digits Box with CRT scanlines -->
+                <div class="relative px-4 sm:px-8 py-3 sm:py-4 rounded-2xl border border-red-400/35 bg-red-950/20 overflow-hidden shadow-[0_0_40px_rgba(255,30,0,0.35)]">
+                    <div class="holo-scanlines absolute inset-0 pointer-events-none"></div>
+
+                    <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-3 md:gap-4">
+                        <div class="flex flex-col items-center min-w-[52px] sm:min-w-[82px] md:min-w-[96px]">
+                            <span id="holo-days" class="holo-digit text-3xl sm:text-5xl md:text-6xl font-black leading-none">00</span>
+                            <span class="holo-label text-[10px] sm:text-xs font-bold text-amber-200/90 mt-1.5">JOURS</span>
+                        </div>
+
+                        <span class="holo-digit text-2xl sm:text-4xl md:text-5xl font-black pb-4 opacity-90">:</span>
+
+                        <div class="flex flex-col items-center min-w-[52px] sm:min-w-[82px] md:min-w-[96px]">
+                            <span id="holo-hours" class="holo-digit text-3xl sm:text-5xl md:text-6xl font-black leading-none">00</span>
+                            <span class="holo-label text-[10px] sm:text-xs font-bold text-amber-200/90 mt-1.5">HEURES</span>
+                        </div>
+
+                        <span class="holo-digit text-2xl sm:text-4xl md:text-5xl font-black pb-4 opacity-90">:</span>
+
+                        <div class="flex flex-col items-center min-w-[52px] sm:min-w-[82px] md:min-w-[96px]">
+                            <span id="holo-mins" class="holo-digit text-3xl sm:text-5xl md:text-6xl font-black leading-none">00</span>
+                            <span class="holo-label text-[10px] sm:text-xs font-bold text-amber-200/90 mt-1.5">MIN</span>
+                        </div>
+
+                        <span class="holo-digit text-2xl sm:text-4xl md:text-5xl font-black pb-4 opacity-90">:</span>
+
+                        <div class="flex flex-col items-center min-w-[52px] sm:min-w-[82px] md:min-w-[96px]">
+                            <span id="holo-secs" class="holo-digit text-3xl sm:text-5xl md:text-6xl font-black leading-none">00</span>
+                            <span class="holo-label text-[10px] sm:text-xs font-bold text-amber-200/90 mt-1.5">SEC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Exam Date -->
+                <p id="holo-exam-date" class="mt-2.5 text-xs sm:text-sm font-semibold text-amber-100/90 tracking-wide capitalize drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                    mardi 9 février 2027 • 09:00
+                </p>
+            </div>
+        </div>
+
+        <!-- FUTURISTIC ARMORED BUNKER PEDESTAL -->
+        <div class="absolute bottom-[98px] sm:bottom-[104px] left-1/2 -translate-x-1/2 w-[300px] sm:w-[420px] md:w-[480px] pointer-events-none z-10">
+            <svg viewBox="0 0 460 150" class="w-full h-auto drop-shadow-[0_18px_24px_rgba(0,0,0,0.75)]">
+                <defs>
+                    <linearGradient id="metalTop" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#8b97aa" />
+                        <stop offset="100%" stop-color="#404856" />
+                    </linearGradient>
+                    <linearGradient id="metalSide" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#2c3340" />
+                        <stop offset="50%" stop-color="#5d687b" />
+                        <stop offset="100%" stop-color="#232934" />
+                    </linearGradient>
+                    <linearGradient id="redArmor" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#b91c1c" />
+                        <stop offset="100%" stop-color="#5c0d0d" />
+                    </linearGradient>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fff4b8" />
+                        <stop offset="40%" stop-color="#ff6b1a" />
+                        <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+
+                <!-- Ground Shadow -->
+                <ellipse cx="230" cy="126" rx="205" ry="20" fill="rgba(0,0,0,0.65)" />
+
+                <!-- Outer Armored Octagonal Base -->
+                <polygon points="35,104 95,74 365,74 425,104 385,128 75,128" fill="url(#metalSide)" stroke="#1f2530" stroke-width="2" />
+                <!-- Red armored side plates -->
+                <polygon points="75,128 115,106 165,106 145,128" fill="url(#redArmor)" />
+                <polygon points="385,128 345,106 295,106 315,128" fill="url(#redArmor)" />
+                <polygon points="195,128 205,104 255,104 265,128" fill="url(#redArmor)" />
+
+                <!-- Mid Deck Plate -->
+                <polygon points="88,76 135,54 325,54 372,76 340,94 120,94" fill="url(#metalTop)" stroke="#232a36" stroke-width="2" />
+                <!-- Red trim ring -->
+                <polygon points="135,54 325,54 352,70 108,70" fill="url(#redArmor)" opacity="0.9" />
+
+                <!-- Central Dome Hatch -->
+                <path d="M168,58 Q230,8 292,58 Z" fill="#2c3340" stroke="#707d94" stroke-width="2" />
+                <path d="M188,54 Q230,20 272,54 Z" fill="#4f0e0e" />
+
+                <!-- Pulsing Core Rings & Emitter -->
+                <ellipse cx="230" cy="40" rx="28" ry="12" fill="url(#coreGlow)" class="core-ring-pulse" />
+                <ellipse cx="230" cy="40" rx="14" ry="6" fill="#fff1a8" />
+                <!-- Side glowing indicator strips -->
+                <rect x="132" y="80" width="22" height="4" rx="2" fill="#ef4444" class="core-ring-pulse" />
+                <rect x="306" y="80" width="22" height="4" rx="2" fill="#ef4444" class="core-ring-pulse" />
+                <rect x="214" y="96" width="32" height="4" rx="2" fill="#f97316" class="core-ring-pulse" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- TOP FLOATING TOOLBAR -->
+    <header class="fixed top-3 sm:top-4 inset-x-3 sm:inset-x-6 z-30 flex items-center justify-between gap-2 pointer-events-none">
+        <div class="hud-element hud-glass pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl shadow-lg">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-white shadow-[0_0_12px_rgba(249,115,22,0.6)]">
+                <i data-lucide="radar" class="w-4 h-4"></i>
+            </div>
+            <div class="hidden sm:block">
+                <p class="text-xs font-bold tracking-wider uppercase text-amber-300 leading-none">ExamEvent 2027</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Projection Holographique</p>
+            </div>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button onclick="handleInstallClick()" id="btn-install" class="hud-element hud-glass hover:bg-emerald-500/25 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-emerald-100 border-emerald-400/35 transition-all active:scale-95" title="Installer sur l'écran d'accueil">
+                <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                <span class="hidden sm:inline">Installer</span>
+            </button>
+
+            <button onclick="openAddModal()" class="hud-element hud-glass hover:bg-amber-500/25 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-amber-100 transition-all active:scale-95">
+                <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i>
+                <span>Ajouter</span>
+            </button>
+
+            <button onclick="toggleCinematicMode()" id="btn-cinematic" class="hud-glass hover:bg-white/15 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-white transition-all active:scale-95" title="Mode Plein Écran / Cinématique">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-amber-300" id="cinematic-icon"></i>
+                <span class="hidden sm:inline" id="cinematic-label">Cinématique</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- BOTTOM GLASSMORPHIC EXAM SELECTOR HUD -->
+    <nav class="hud-element fixed bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-6 z-30 flex justify-center pointer-events-none">
+        <div class="hud-glass pointer-events-auto max-w-full rounded-2xl p-2 shadow-2xl shadow-black/50">
+            <div id="hud-exams-list" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar max-w-[92vw]">
+                <!-- Mini clickable exam cards populated by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- MODAL: ADD EXAM -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="hud-glass w-full max-w-md rounded-2xl p-6 shadow-2xl border border-amber-500/30 text-white">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-amber-200 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-amber-400"></i>
+                    Nouvel examen
+                </h2>
+                <button onclick="closeAddModal()" class="p-1 rounded-lg hover:bg-white/10 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddExam(event)" class="space-y-4">
+                <div>
+                    <label for="input-title" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nom de la matière</label>
+                    <input id="input-title" type="text" required placeholder="Ex: Algorithmique"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-amber-400 focus:outline-none text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Date</label>
+                        <input id="input-date" type="date" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-amber-400 focus:outline-none text-sm text-white">
+                    </div>
+                    <div>
+                        <label for="input-time" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Heure</label>
+                        <input id="input-time" type="time" value="09:00"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-amber-400 focus:outline-none text-sm text-white">
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors">
+                        Annuler
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 text-white shadow-lg shadow-red-900/40 transition-all">
+                        Projeter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PWA INSTALL GUIDE (3 TABS) -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="hud-glass w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-emerald-500/30 text-white">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-emerald-200 flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+                    Installer l'application
+                </h2>
+                <button onclick="closeInstallModal()" class="p-1 rounded-lg hover:bg-white/10 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/40 border border-white/10 mb-4">
+                <button type="button" onclick="switchInstallTab('laptop')" id="tab-laptop" class="px-2.5 py-2 rounded-lg text-xs font-bold transition-all">
+                    Laptop (PC/Mac)
+                </button>
+                <button type="button" onclick="switchInstallTab('android')" id="tab-android" class="px-2.5 py-2 rounded-lg text-xs font-bold transition-all">
+                    Android
+                </button>
+                <button type="button" onclick="switchInstallTab('ios')" id="tab-ios" class="px-2.5 py-2 rounded-lg text-xs font-bold transition-all">
+                    iPhone / iPad
+                </button>
+            </div>
+
+            <!-- Tab Content: Laptop -->
+            <div id="panel-laptop" class="install-panel space-y-3 text-sm text-slate-200">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">1</span>
+                    <p>Ouvrez cette page dans <strong>Chrome</strong> ou <strong>Edge</strong> (sur Windows, Mac ou Linux).</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
+                    <p>Cliquez sur l'icône d'installation (écran avec flèche) à droite de la barre d'adresse, ou sur le menu <strong>⋮ → Enregistrer et partager → Installer la page en tant qu'application</strong>.</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">3</span>
+                    <p>L'icône apparaîtra sur votre Bureau, Dock ou barre des tâches en mode plein écran.</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Android -->
+            <div id="panel-android" class="install-panel hidden space-y-3 text-sm text-slate-200">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">1</span>
+                    <p>Ouvrez cette page avec <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Samsung Internet</strong>.</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
+                    <p>Appuyez sur le menu <strong>⋮</strong> en haut à droite, puis sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">3</span>
+                    <p>Validez : le compte à rebours s'ouvre désormais comme une vraie application.</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: iOS -->
+            <div id="panel-ios" class="install-panel hidden space-y-3 text-sm text-slate-200">
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">1</span>
+                    <p>Ouvrez cette page dans <strong>Safari</strong> sur votre iPhone ou iPad.</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
+                    <p>Appuyez sur le bouton <strong>Partager</strong> (carré avec une flèche vers le haut) en bas de l'écran.</p>
+                </div>
+                <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">3</span>
+                    <p>Faites défiler et touchez <strong>« Sur l'écran d'accueil »</strong>, puis confirmez avec <strong>Ajouter</strong>.</p>
+                </div>
+            </div>
+
+            <!-- HTTPS Tip -->
+            <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-100/90 leading-relaxed">
+                <strong>Astuce :</strong> Pour activer l'installation native en <strong>1 clic</strong> sur Chrome/Edge, hébergez ce fichier en <strong>HTTPS</strong> gratuitement sur <em>GitHub Pages</em>, <em>Netlify</em> ou <em>Vercel</em>.
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button type="button" onclick="closeInstallModal()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all">
+                    Compris
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+        <div class="hud-glass px-4 py-2.5 rounded-2xl border border-emerald-400/40 shadow-2xl flex items-center gap-2 text-sm font-semibold text-emerald-100">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Application installée !</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'exam_hologram_v3';
+
+        const DEFAULT_EXAMS = [
+            { id: '1', title: 'Interactive System', date: '2027-02-09T09:00:00' },
+            { id: '2', title: 'Games Java', date: '2027-02-12T09:00:00' },
+            { id: '3', title: 'Statistics II', date: '2027-02-12T09:00:00' },
+            { id: '4', title: 'Einführung in die Angewandte Informatik', date: '2027-02-15T09:00:00' },
+            { id: '5', title: 'Discrete Modelling', date: '2027-02-18T09:00:00' },
+            { id: '6', title: 'Einführung in die Informatik', date: '2027-03-10T09:00:00' }
+        ];
+
+        let exams = [];
+        let activeExamId = null;
+        let lastSecText = '';
+        let deferredInstallPrompt = null;
+
+        // Inline SVG Hologram Icon for PWA
+        const PWA_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx="50%" cy="46%" r="48%"><stop offset="0%" stop-color="#ffe875"/><stop offset="45%" stop-color="#ff551a"/><stop offset="100%" stop-color="#1a243b" stop-opacity="0"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#b)"/><circle cx="256" cy="236" r="190" fill="url(#g)"/><polygon points="150,150 362,150 280,350 232,350" fill="#ff9f1c" opacity="0.28"/><rect x="112" y="176" width="288" height="118" rx="22" fill="#450a0a" fill-opacity="0.72" stroke="#f87171" stroke-width="6"/><text x="256" y="254" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="68" fill="#ffe875">04:07</text><polygon points="168,364 256,334 344,364 324,398 188,398" fill="#475569" stroke="#94a3b8" stroke-width="4"/><ellipse cx="256" cy="348" rx="26" ry="10" fill="#ffe875"/></svg>`;
+        const PWA_ICON_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PWA_ICON_SVG);
+
+        // Initialize PWA Manifest, Icons, Service Worker & Install Listeners
+        function initPWA() {
+            // Attach inline SVG icons
+            const appleIcon = document.getElementById('pwa-apple-icon');
+            const favicon = document.getElementById('pwa-favicon');
+            if (appleIcon) appleIcon.setAttribute('href', PWA_ICON_DATA_URL);
+            if (favicon) favicon.setAttribute('href', PWA_ICON_DATA_URL);
+
+            // Dynamically generate and attach Web App Manifest via Blob URL
+            try {
+                const manifest = {
+                    name: 'Countdown Examens',
+                    short_name: 'Examens',
+                    description: 'Compte à rebours holographique pour vos examens universitaires.',
+                    start_url: location.href,
+                    display: 'standalone',
+                    background_color: '#1a243b',
+                    theme_color: '#1a243b',
+                    orientation: 'any',
+                    icons: [
+                        { src: PWA_ICON_DATA_URL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: PWA_ICON_DATA_URL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+            } catch (err) {
+                console.warn('Impossible de créer le manifeste PWA :', err);
+            }
+
+            // Register minimal inline Service Worker over HTTPS or localhost
+            const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if ('serviceWorker' in navigator && isSecure) {
+                try {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => self.clients.claim());
+                        self.addEventListener('fetch', () => {});
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                } catch (err) {
+                    console.warn('Service Worker non enregistré :', err);
+                }
+            }
+
+            // Hide "Installer" button automatically if already running in standalone mode
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const installBtn = document.getElementById('btn-install');
+            if (isStandalone && installBtn) {
+                installBtn.classList.add('hidden');
+            }
+
+            // Capture native install prompt (Chrome/Edge on Desktop & Android)
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Application installée sur votre appareil !');
+            });
+        }
+
+        function detectPlatformTab() {
+            const ua = navigator.userAgent || '';
+            if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+                return 'ios';
+            }
+            if (/Android/i.test(ua)) {
+                return 'android';
+            }
+            return 'laptop';
+        }
+
+        async function handleInstallClick() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                try {
+                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        showToast('Installation lancée avec succès !');
+                    }
+                } catch (err) {
+                    console.warn('Erreur prompt installation :', err);
+                }
+                deferredInstallPrompt = null;
+            } else {
+                openInstallModal(detectPlatformTab());
+            }
+        }
+
+        function openInstallModal(tab = 'laptop') {
+            const modal = document.getElementById('install-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchInstallTab(tab);
+            lucide.createIcons();
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchInstallTab(tab) {
+            const tabs = ['laptop', 'android', 'ios'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                const active = t === tab;
+                btn.className = `px-2.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                    active ? 'bg-emerald-600 text-white shadow' : 'text-slate-300 hover:bg-white/10'
+                }`;
+                panel.classList.toggle('hidden', !active);
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        // Load & Save Exams
+        function loadExams() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                exams = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+                if (!stored) saveExams();
+            } catch (err) {
+                exams = JSON.parse(JSON.stringify(DEFAULT_EXAMS));
+            }
+            sortExams();
+            if (exams.length > 0) {
+                const upcoming = exams.find(e => new Date(e.date).getTime() > Date.now());
+                activeExamId = upcoming ? upcoming.id : exams[0].id;
+            }
+        }
+
+        function saveExams() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
+        }
+
+        function sortExams() {
+            exams.sort((a, b) => new Date(a.date) - new Date(b.date));
+        }
+
+        // Countdown helper
+        function getRemaining(dateStr) {
+            const diff = new Date(dateStr).getTime() - Date.now();
+            if (diff <= 0) {
+                return { isPast: true, days: 0, hours: 0, mins: 0, secs: 0 };
+            }
+            return {
+                isPast: false,
+                days: Math.floor(diff / 86400000),
+                hours: Math.floor((diff / 3600000) % 24),
+                mins: Math.floor((diff / 60000) % 60),
+                secs: Math.floor((diff / 1000) % 60)
+            };
+        }
+
+        function pad(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function formatDateFR(dateStr) {
+            const d = new Date(dateStr);
+            const datePart = d.toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            const timePart = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            return `${datePart} • ${timePart}`;
+        }
+
+        // Switch active exam with beam surge + glitch effect
+        function selectExam(id) {
+            if (id === activeExamId) return;
+            activeExamId = id;
+
+            const stage = document.getElementById('hologram-stage');
+            const beam = document.getElementById('beam-cone');
+            stage.classList.remove('glitch-active');
+            beam.classList.remove('beam-surge');
+            void stage.offsetWidth;
+            stage.classList.add('glitch-active');
+            beam.classList.add('beam-surge');
+
+            setTimeout(() => {
+                beam.classList.remove('beam-surge');
+            }, 340);
+
+            updateHologram();
+            renderHudCards();
+        }
+
+        function deleteExam(event, id) {
+            event.stopPropagation();
+            if (exams.length <= 1) return;
+            exams = exams.filter(e => e.id !== id);
+            if (activeExamId === id) {
+                activeExamId = exams[0].id;
+            }
+            saveExams();
+            renderHudCards();
+            updateHologram();
+        }
+
+        // Render bottom glassmorphic exam selector cards
+        function renderHudCards() {
+            const container = document.getElementById('hud-exams-list');
+            container.innerHTML = exams.map(exam => {
+                const t = getRemaining(exam.date);
+                const isActive = exam.id === activeExamId;
+                return `
+                    <div onclick="selectExam('${exam.id}')"
+                        class="group relative cursor-pointer shrink-0 w-[160px] sm:w-[178px] rounded-xl px-3 py-2 border transition-all duration-200 ${
+                            isActive
+                                ? 'bg-gradient-to-br from-amber-500/30 to-red-600/30 border-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.35)]'
+                                : 'bg-white/5 hover:bg-white/10 border-white/10'
+                        }">
+                        <div class="flex items-start justify-between gap-1">
+                            <p class="text-xs font-bold text-white truncate">${exam.title}</p>
+                            ${exams.length > 1 ? `
+                                <button onclick="deleteExam(event, '${exam.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-400 transition-opacity shrink-0" title="Supprimer">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                        <div class="mt-1 flex items-center justify-between text-[11px] font-mono tabular-nums ${isActive ? 'text-amber-300 font-bold' : 'text-slate-300'}">
+                            <span id="hud-cd-${exam.id}">${t.isPast ? 'TERMINÉ' : `${t.days}j ${pad(t.hours)}:${pad(t.mins)}:${pad(t.secs)}`}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Update giant hologram & mini HUD counters every second
+        function updateHologram() {
+            const exam = exams.find(e => e.id === activeExamId) || exams[0];
+            if (!exam) return;
+
+            const t = getRemaining(exam.date);
+            document.getElementById('holo-exam-title').textContent = exam.title;
+            document.getElementById('holo-exam-date').textContent = formatDateFR(exam.date);
+
+            const urgencyEl = document.getElementById('holo-urgency-text');
+            if (t.isPast) {
+                urgencyEl.textContent = 'Examen Terminé';
+            } else if (t.days < 14) {
+                urgencyEl.textContent = 'Alerte Critique • Moins de 14j';
+            } else if (t.days < 30) {
+                urgencyEl.textContent = 'Approche Rapide';
+            } else {
+                urgencyEl.textContent = 'En Cours de Préparation';
+            }
+
+            document.getElementById('holo-days').textContent = pad(t.days);
+            document.getElementById('holo-hours').textContent = pad(t.hours);
+            document.getElementById('holo-mins').textContent = pad(t.mins);
+
+            const secEl = document.getElementById('holo-secs');
+            const newSec = pad(t.secs);
+            if (newSec !== lastSecText) {
+                lastSecText = newSec;
+                secEl.textContent = newSec;
+                secEl.classList.remove('digit-tick');
+                void secEl.offsetWidth;
+                secEl.classList.add('digit-tick');
+            }
+
+            // Update mini HUD live countdowns
+            exams.forEach(item => {
+                const el = document.getElementById(`hud-cd-${item.id}`);
+                if (!el) return;
+                const rt = getRemaining(item.date);
+                el.textContent = rt.isPast ? 'TERMINÉ' : `${rt.days}j ${pad(rt.hours)}:${pad(rt.mins)}:${pad(rt.secs)}`;
+            });
+        }
+
+        // Modal controls
+        function openAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddExam(e) {
+            e.preventDefault();
+            const title = document.getElementById('input-title').value.trim();
+            const date = document.getElementById('input-date').value;
+            const time = document.getElementById('input-time').value || '09:00';
+            if (!title || !date) return;
+
+            const newExam = {
+                id: Date.now().toString(),
+                title,
+                date: `${date}T${time}:00`
+            };
+            exams.push(newExam);
+            sortExams();
+            saveExams();
+            closeAddModal();
+            e.target.reset();
+            document.getElementById('input-time').value = '09:00';
+            selectExam(newExam.id);
+        }
+
+        // Cinematic mode toggle
+        function toggleCinematicMode() {
+            const isCinematic = document.body.classList.toggle('cinematic-mode');
+            const label = document.getElementById('cinematic-label');
+            const icon = document.getElementById('cinematic-icon');
+            label.textContent = isCinematic ? 'Afficher HUD' : 'Cinématique';
+            icon.setAttribute('data-lucide', isCinematic ? 'minimize-2' : 'maximize-2');
+            lucide.createIcons();
+        }
+
+        // Spawn volcano smoke puffs
+        function initVolcanoSmoke() {
+            const container = document.getElementById('smoke-container');
+            for (let i = 0; i < 12; i++) {
+                const puff = document.createElement('div');
+                puff.className = 'smoke-puff';
+                const size = 90 + Math.random() * 110;
+                puff.style.width = `${size}px`;
+                puff.style.height = `${size}px`;
+                puff.style.left = `calc(62.8% + ${(Math.random() - 0.5) * 28}px)`;
+                puff.style.bottom = `56%`;
+                puff.style.animationDuration = `${8 + Math.random() * 5}s`;
+                puff.style.animationDelay = `${-i * 1.1}s`;
+                container.appendChild(puff);
+            }
+        }
+
+        // HTML5 Canvas: Floating glowing embers & dust particles
+        function initEmbersCanvas() {
+            const canvas = document.getElementById('embers-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = Array.from({ length: 65 }, () => createParticle(true));
+
+            function createParticle(randomY = false) {
+                return {
+                    x: Math.random() * width,
+                    y: randomY ? Math.random() * height : height + Math.random() * 40,
+                    size: 1.2 + Math.random() * 3.2,
+                    speedY: 0.4 + Math.random() * 1.4,
+                    driftX: (Math.random() - 0.5) * 0.65,
+                    alpha: 0.35 + Math.random() * 0.65,
+                    color: Math.random() > 0.35 ? '255, 160, 50' : '255, 70, 35'
+                };
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach((p, i) => {
+                    p.y -= p.speedY;
+                    p.x += p.driftX + Math.sin(p.y * 0.015) * 0.25;
+                    if (p.y < -10) {
+                        particles[i] = createParticle(false);
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+                    ctx.shadowColor = `rgba(${p.color}, 0.9)`;
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Start App
+        window.onload = function () {
+            initPWA();
+            loadExams();
+            initVolcanoSmoke();
+            initEmbersCanvas();
+            renderHudCards();
+            updateHologram();
+            setInterval(updateHologram, 1000);
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
