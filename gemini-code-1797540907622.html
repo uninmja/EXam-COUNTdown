@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="COUNTDOWN" />
+  <title>COUNTDOWN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-room: #090a0d;
+      --accent: #f0f4ff;
+      --accent-2: #9aa3b2;
+      --accent-glow: rgba(240, 244, 255, 0.45);
+      --led-beam: rgba(255, 255, 255, 0.14);
+      --glass-bg: rgba(12, 14, 19, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f5f7fa;
+      --text-muted: #9aa3b2;
+    }
+
+    body[data-theme="violet"] {
+      --accent: #c084fc;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(192, 132, 252, 0.58);
+      --led-beam: rgba(168, 85, 247, 0.22);
+    }
+
+    body[data-theme="cyan"] {
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --accent-glow: rgba(56, 189, 248, 0.55);
+      --led-beam: rgba(56, 189, 248, 0.2);
+    }
+
+    body[data-theme="stealth"] {
+      --accent: #94a3b8;
+      --accent-2: #475569;
+      --accent-glow: rgba(148, 163, 184, 0.35);
+      --led-beam: rgba(148, 163, 184, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0d12;
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      user-select: none;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #20242e 0%, #101217 55%, #07080b 100%);
+    }
+
+    .custom-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+    }
+
+    .custom-bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(7, 8, 11, 0.22) 0%, rgba(7, 8, 11, 0.62) 100%);
+    }
+
+    body.has-custom-bg .custom-bg-layer {
+      display: block;
+    }
+
+    body.has-custom-bg .room-stage {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .room-stage {
+      position: absolute;
+      inset: -24px;
+      z-index: 1;
+      transition: transform 0.14s ease-out, opacity 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .room-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .interactive-zone {
+      cursor: pointer;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .interactive-zone:hover {
+      filter: brightness(1.25);
+    }
+
+    .led-pulse {
+      animation: ledBreath 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes ledBreath {
+      0% { opacity: 0.72; }
+      100% { opacity: 1; }
+    }
+
+    .screen-glitch {
+      animation: glitchAnim 0.45s steps(2, end);
+    }
+
+    @keyframes glitchAnim {
+      0% { filter: hue-rotate(0deg) contrast(1); }
+      50% { filter: hue-rotate(90deg) contrast(1.6); }
+      100% { filter: hue-rotate(0deg) contrast(1); }
+    }
+
+    #particlesCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .countdown-center {
+      position: fixed;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: none;
+      text-align: center;
+      width: min(92vw, 720px);
+    }
+
+    .holo-card {
+      display: inline-block;
+      padding: 18px 34px 22px;
+      border-radius: 24px;
+      background: rgba(12, 15, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 36px var(--accent-glow);
+    }
+
+    .holo-card.surge {
+      animation: cardSurge 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardSurge {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .holo-exam-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.75rem, 1.35vw, 0.95rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      max-width: 520px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-inline: auto;
+    }
+
+    .holo-clock-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(8px, 1.4vw, 18px);
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .holo-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(56px, 9vw, 96px);
+    }
+
+    .holo-num {
+      font-size: clamp(2.1rem, 5.2vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .holo-label {
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.56rem, 0.85vw, 0.72rem);
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .holo-colon {
+      font-size: clamp(1.8rem, 4.4vw, 3.6rem);
+      font-weight: 700;
+      line-height: 0.95;
+      color: var(--accent);
+      opacity: 0.85;
+      animation: blinkColon 1s steps(1, end) infinite;
+    }
+
+    @keyframes blinkColon {
+      0%, 49% { opacity: 0.95; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .empty-invite-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 20px 20px 42px;
+      pointer-events: none;
+    }
+
+    .empty-invite-overlay.active {
+      display: flex;
+    }
+
+    .empty-invite-card {
+      pointer-events: auto;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px 24px;
+      border-radius: 20px;
+      background: rgba(12, 15, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+
+    .empty-invite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .empty-invite-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .empty-invite-desc {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+
+    .empty-invite-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      border-radius: 12px;
+    }
+
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px;
+      transition: opacity 0.3s ease;
+    }
+
+    body.cinema-mode .hud-layer,
+    body.cinema-mode .empty-invite-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cinema-restore-btn {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    body.cinema-mode .cinema-restore-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: 0.1em;
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #resetBgBtn {
+      display: none;
+      padding: 8px 10px;
+    }
+
+    body.has-custom-bg #resetBgBtn {
+      display: inline-flex;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover { color: #fff; }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #090a0d;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #090a0d;
+      border-color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #090a0d;
+      border-color: var(--accent);
+    }
+
+    .btn-danger-ghost {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .hud-bottom {
+      pointer-events: auto;
+      background: rgba(12, 15, 22, 0.86);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      max-width: 100%;
+    }
+
+    .hud-bottom.hidden-empty {
+      display: none;
+    }
+
+    .exam-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .exam-chip {
+      flex: 0 0 auto;
+      min-width: 190px;
+      max-width: 250px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .exam-chip.active {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--accent);
+    }
+
+    .exam-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .exam-chip-name {
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .exam-chip-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .exam-chip-days {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 6, 9, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #111318;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .guide-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .guide-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .guide-tab.active {
+      background: #ffffff;
+      color: #090a0d;
+    }
+
+    .guide-panel { display: none; font-size: 0.85rem; line-height: 1.5; }
+    .guide-panel.active { display: block; }
+
+    .guide-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .guide-steps li {
+      display: flex;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .step-badge {
+      flex: 0 0 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      color: #090a0d;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 60;
+      background: rgba(17, 19, 24, 0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .hud-layer { padding: 12px; }
+      .btn { padding: 7px 10px; font-size: 0.76rem; }
+      .holo-card { padding: 14px 18px 18px; }
+      .empty-invite-overlay { padding-bottom: 24px; }
+    }
+  </style>
+</head>
+<body data-theme="mono">
+  <div class="scene" id="scene">
+    <div class="custom-bg-layer" id="customBgLayer"></div>
+
+    <div class="room-stage" id="roomStage">
+      <svg class="room-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="backWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#222631" />
+            <stop offset="100%" stop-color="#13151b" />
+          </linearGradient>
+          <linearGradient id="leftWall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0d0f14" />
+            <stop offset="100%" stop-color="#1c1f28" />
+          </linearGradient>
+          <linearGradient id="rightWall" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1b1e27" />
+            <stop offset="100%" stop-color="#0d0f14" />
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#151820" />
+            <stop offset="100%" stop-color="#08090c" />
+          </linearGradient>
+          <linearGradient id="projGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b0d13" />
+            <stop offset="50%" stop-color="#1f2430" />
+            <stop offset="100%" stop-color="#0e1017" />
+          </linearGradient>
+          <radialGradient id="ledWash" cx="50%" cy="32%" r="45%">
+            <stop offset="0%" stop-color="var(--led-beam)" />
+            <stop offset="100%" stop-color="transparent" />
+          </radialGradient>
+        </defs>
+
+        <polygon points="270,130 1170,130 1170,560 270,560" fill="url(#backWall)" />
+        <polygon points="0,0 270,130 270,560 0,740" fill="url(#leftWall)" />
+        <polygon points="1440,0 1170,130 1170,560 1440,740" fill="url(#rightWall)" />
+        <polygon points="0,740 270,560 1170,560 1440,740 1440,820 0,820" fill="url(#floorGrad)" />
+        <polygon points="0,0 1440,0 1170,130 270,130" fill="#101218" />
+
+        <ellipse cx="720" cy="310" rx="460" ry="260" fill="url(#ledWash)" />
+
+        <line class="led-pulse" x1="270" y1="132" x2="1170" y2="132" stroke="var(--accent)" stroke-width="3" />
+        <rect x="688" y="38" width="64" height="24" rx="6" fill="#2c3240" stroke="#64748b" stroke-width="1.5" />
+        <circle class="led-pulse" cx="720" cy="50" r="5" fill="var(--accent)" />
+
+        <g id="projectorScreen" class="interactive-zone">
+          <polygon points="34,195 245,255 245,445 34,470" fill="#090a0e" stroke="#475569" stroke-width="4" />
+          <polygon points="44,207 236,262 236,436 44,458" fill="url(#projGrad)" />
+          <ellipse cx="140" cy="335" rx="68" ry="42" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.65" />
+          <ellipse cx="140" cy="335" rx="42" ry="24" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.5" />
+          <line x1="56" y1="418" x2="224" y2="404" stroke="var(--accent)" stroke-width="1.5" opacity="0.7" />
+        </g>
+
+        <polygon points="48,490 250,468 250,565 48,605" fill="#181b24" stroke="#334155" stroke-width="2" />
+        <rect x="64" y="492" width="84" height="58" rx="3" fill="#0d0f14" stroke="#64748b" stroke-width="2" transform="skewY(-6)" />
+        <rect x="156" y="492" width="84" height="58" rx="3" fill="#0d0f14" stroke="#64748b" stroke-width="2" transform="skewY(-6)" />
+        <rect x="64" y="556" width="176" height="22" rx="4" fill="#d4dae4" opacity="0.9" transform="skewY(-6)" />
+
+        <g id="wallLogo" class="interactive-zone led-pulse" transform="translate(720, 255)">
+          <path d="M-4,-6 C-34,-54 -72,-34 -56,6 C-42,36 -18,22 -4,8 Z" fill="var(--accent)" />
+          <path d="M4,-6 C34,-54 72,-34 56,6 C42,36 18,22 4,8 Z" fill="var(--accent)" />
+          <path d="M-4,12 C-28,28 -44,48 -24,52 C-12,54 -4,36 -4,20 Z" fill="#ffffff" opacity="0.88" />
+          <path d="M4,12 C28,28 44,48 24,52 C12,54 4,36 4,20 Z" fill="#ffffff" opacity="0.88" />
+        </g>
+
+        <g opacity="0.92">
+          <rect x="598" y="218" width="6" height="90" fill="#cbd5e1" rx="2" />
+          <ellipse cx="601" cy="318" rx="20" ry="28" fill="#1e222b" stroke="#64748b" stroke-width="2" />
+          <circle cx="601" cy="318" r="6" fill="#0f1116" />
+          <rect x="836" y="214" width="6" height="92" fill="#334155" rx="2" />
+          <ellipse cx="839" cy="316" rx="21" ry="29" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" />
+          <circle cx="839" cy="316" r="6" fill="#1e293b" />
+        </g>
+
+        <rect x="515" y="425" width="410" height="14" rx="3" fill="#e8ecf2" />
+        <line class="led-pulse" x1="515" y1="439" x2="925" y2="439" stroke="var(--accent)" stroke-width="3" />
+        <rect x="528" y="439" width="76" height="122" fill="#cfd6e2" stroke="#94a3b8" stroke-width="1" />
+        <rect x="836" y="439" width="76" height="122" fill="#cfd6e2" stroke="#94a3b8" stroke-width="1" />
+        <g fill="#1e293b">
+          <rect x="554" y="458" width="24" height="4" rx="2" />
+          <rect x="554" y="482" width="24" height="4" rx="2" />
+          <rect x="554" y="506" width="24" height="4" rx="2" />
+          <rect x="554" y="530" width="24" height="4" rx="2" />
+          <rect x="862" y="458" width="24" height="4" rx="2" />
+          <rect x="862" y="482" width="24" height="4" rx="2" />
+          <rect x="862" y="506" width="24" height="4" rx="2" />
+          <rect x="862" y="530" width="24" height="4" rx="2" />
+        </g>
+
+        <g id="deskMonitors" class="interactive-zone">
+          <rect x="655" y="346" width="130" height="64" rx="5" fill="#090a0d" stroke="#cbd5e1" stroke-width="3" />
+          <rect x="662" y="353" width="116" height="50" rx="2" fill="#181c26" />
+          <line x1="674" y1="378" x2="766" y2="378" stroke="var(--accent)" stroke-width="2" opacity="0.8" />
+          <rect x="712" y="410" width="16" height="15" fill="#475569" />
+        </g>
+
+        <path d="M685,432 Q720,400 755,432 L764,515 L676,515 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+        <rect x="692" y="446" width="56" height="42" rx="10" fill="#1e222b" />
+        <rect x="715" y="515" width="10" height="36" fill="#64748b" />
+        <line x1="686" y1="552" x2="754" y2="552" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+
+        <g>
+          <polygon points="1195,250 1390,210 1390,224 1195,264" fill="#e2e8f0" />
+          <polygon points="1195,415 1390,395 1390,409 1195,429" fill="#e2e8f0" />
+          <polygon points="1195,505 1390,500 1390,514 1195,519" fill="#e2e8f0" />
+          <polygon points="1225,295 1345,272 1345,382 1225,398" fill="#111318" stroke="#94a3b8" stroke-width="2" />
+          <circle class="led-pulse" cx="1265" cy="336" r="14" fill="none" stroke="var(--accent)" stroke-width="3" />
+          <circle class="led-pulse" cx="1312" cy="326" r="14" fill="none" stroke="#ffffff" stroke-width="2" />
+          <polygon class="led-pulse" points="1215,436 1358,424 1358,476 1215,484" fill="#1e2430" stroke="var(--accent)" stroke-width="2" />
+        </g>
+
+        <polygon points="340,605 1080,605 1230,770 190,770" fill="#14171f" stroke="#2c3342" stroke-width="2" />
+      </svg>
+    </div>
+
+    <canvas id="particlesCanvas"></canvas>
+  </div>
+
+  <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
+
+  <div class="countdown-center">
+    <div class="holo-card" id="holoCard">
+      <div class="holo-exam-tag" id="holoExamName">AUCUN EXAMEN PLANIFIÉ</div>
+      <div class="holo-clock-row" role="timer" aria-live="polite">
+        <div class="holo-unit">
+          <span class="holo-num" id="dd">00</span>
+          <span class="holo-label" id="lblDays">JOURS</span>
+        </div>
+        <span class="holo-colon">:</span>
+        <div class="holo-unit">
+          <span class="holo-num" id="hh">00</span>
+          <span class="holo-label" id="lblHours">HEURES</span>
+        </div>
+        <span class="holo-colon">:</span>
+        <div class="holo-unit">
+          <span class="holo-num" id="mm">00</span>
+          <span class="holo-label" id="lblMins">MIN</span>
+        </div>
+        <span class="holo-colon">:</span>
+        <div class="holo-unit">
+          <span class="holo-num" id="ss">00</span>
+          <span class="holo-label" id="lblSecs">SEC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-invite-overlay" id="emptyInviteOverlay">
+    <div class="empty-invite-card">
+      <div class="empty-invite-badge" id="emptyBadge">✦ NOUVEAU TABLEAU VIERGE</div>
+      <h2 class="empty-invite-title" id="emptyTitle">Aucune matière planifiée pour l'instant</h2>
+      <p class="empty-invite-desc" id="emptyDesc">
+        Tu n'as encore aucun examen enregistré. Ajoute ta première matière et sa date pour lancer le compte à rebours.
+      </p>
+      <button class="btn btn-primary empty-invite-btn" id="emptyPlanBtn" type="button">
+        <span id="emptyPlanBtnText">+ Planifier mon premier examen</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn cinema-restore-btn" id="exitCinemaBtn" type="button">
+    <span>👁</span> <span id="exitCinemaLabel">Afficher l'interface</span>
+  </button>
+
+  <div class="hud-layer" id="hudLayer">
+    <div class="hud-top">
+      <div class="glass-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-title" id="brandTitle">COUNTDOWN</span>
+      </div>
+
+      <div class="hud-actions">
+        <div class="bg-group">
+          <button class="btn" id="changeBgBtn" type="button" title="Changer de fond d'écran">
+            <span>🖼️</span> <span id="bgBtnText">Fond</span>
+          </button>
+          <button class="btn" id="resetBgBtn" type="button" title="Revenir au fond par défaut">
+            ↺
+          </button>
+        </div>
+        <button class="btn" id="themeBtn" type="button" title="Changer les LED">
+          <span>💡</span> <span id="themeBtnText">MONO</span>
+        </button>
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="fr" type="button">FR</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+          <button class="lang-btn" data-lang="de" type="button">DE</button>
+        </div>
+        <button class="btn" id="installAppBtn" type="button">
+          <span>📲</span> <span id="installBtnText">Installer</span>
+        </button>
+        <button class="btn btn-primary" id="openAddModalBtn" type="button">
+          <span>+</span> <span id="addBtnText">Ajouter</span>
+        </button>
+        <button class="btn" id="toggleCinemaBtn" type="button">
+          <span>🎬</span> <span id="cinemaBtnText">Cinéma</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-bottom hidden-empty" id="hudBottom">
+      <div class="exam-strip" id="examStrip"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Ajouter un examen</h2>
+        <button class="close-x" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <form id="addExamForm">
+        <div class="field">
+          <label for="examNameInput" id="lblExamName">Nom de l'examen / matière</label>
+          <input id="examNameInput" type="text" placeholder="Ex. Discrete Modelling" required maxlength="70" />
+        </div>
+        <div class="field">
+          <label for="examDateInput" id="lblExamDate">Date et heure de l'examen</label>
+          <input id="examDateInput" type="datetime-local" required />
+        </div>
+        <div class="modal-footer">
+          <button class="btn" type="button" id="cancelModalBtn">Annuler</button>
+          <button class="btn btn-primary" type="submit" id="saveExamBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="installModalTitle">Installer sur l'écran d'accueil</h2>
+        <button class="close-x" id="closeInstallModalBtn" type="button">✕</button>
+      </div>
+
+      <div class="guide-tabs">
+        <button class="guide-tab active" data-tab="laptop" id="tabLaptop" type="button">💻 Laptop</button>
+        <button class="guide-tab" data-tab="android" id="tabAndroid" type="button">🤖 Android</button>
+        <button class="guide-tab" data-tab="ios" id="tabIos" type="button">🍎 iPhone / iPad</button>
+      </div>
+
+      <div class="guide-panel active" id="panel-laptop">
+        <p id="laptopIntro">Ajoute cette page comme application bureau :</p>
+        <ul class="guide-steps" id="laptopSteps"></ul>
+      </div>
+      <div class="guide-panel" id="panel-android">
+        <p id="androidIntro">Épingle sur l'écran d'accueil Android :</p>
+        <ul class="guide-steps" id="androidSteps"></ul>
+      </div>
+      <div class="guide-panel" id="panel-ios">
+        <p id="iosIntro">Sur iPhone / iPad (Safari) :</p>
+        <ul class="guide-steps" id="iosSteps"></ul>
+      </div>
+
+      <div class="guide-note" id="installGuideNote"></div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="triggerNativeInstallBtn" style="display:none;">
+          📲 <span id="nativeInstallLabel">Installer maintenant</span>
+        </button>
+        <button class="btn" type="button" id="closeInstallDoneBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "exam_hologram_v5_empty_start";
+    const LANG_KEY = "exam_hologram_lang";
+    const THEME_KEY = "exam_gamer_theme";
+    const BG_KEY = "exam_custom_wallpaper_v1";
+    const THEMES = ["mono", "violet", "cyan", "stealth"];
+    const GEEK_LOGS = [
+      "// SYSTEM READY :: FOCUS MODE",
+      "// CTRL+ALT+STUDY :: 0 ERRORS",
+      "// PING: 1ms :: LEVEL UP",
+      "// DEPLOYING BRAIN.EXE..."
+    ];
+
+    const I18N = {
+      fr: {
+        pageTitle: "COUNTDOWN",
+        brandTitle: "COUNTDOWN",
+        bgBtn: "Fond",
+        bgTitle: "Changer de fond d'écran (Galerie)",
+        resetBgTitle: "Revenir au fond par défaut",
+        toastBgUpdated: "Fond d'écran mis à jour !",
+        toastBgSession: "Fond appliqué pour cette session (image volumineuse).",
+        toastBgReset: "Fond par défaut restauré.",
+        toastBgError: "Impossible de charger cette image.",
+        installBtn: "Installer",
+        addBtn: "Ajouter",
+        cinemaBtn: "Cinéma",
+        exitCinema: "Afficher l'interface",
+        days: "JOURS",
+        hours: "HEURES",
+        mins: "MIN",
+        secs: "SEC",
+        dayShort: "J",
+        passed: "TERMINÉ",
+        noExamTag: "AUCUN EXAMEN PLANIFIÉ",
+        emptyBadge: "✦ NOUVEAU TABLEAU VIERGE",
+        emptyTitle: "Aucune matière planifiée pour l'instant",
+        emptyDesc: "Tu n'as encore aucun examen enregistré. Ajoute ta première matière et sa date pour lancer le compte à rebours.",
+        emptyPlanBtn: "+ Planifier mon premier examen",
+        modalTitle: "Ajouter un examen",
+        lblExamName: "Nom de l'examen / matière",
+        placeholderName: "Ex. Discrete Modelling",
+        lblExamDate: "Date et heure de l'examen",
+        cancelBtn: "Annuler",
+        saveBtn: "Enregistrer",
+        installModalTitle: "Installer sur l'écran d'accueil",
+        tabLaptop: "💻 Laptop",
+        tabAndroid: "🤖 Android",
+        tabIos: "🍎 iPhone / iPad",
+        laptopIntro: "Ajoute cette page comme application bureau sur Windows, macOS ou Linux :",
+        laptopSteps: [
+          "Ouvre cette page dans <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Brave</strong>.",
+          "Clique sur <strong>Installer</strong> (ou sur l'icône d'installation dans la barre d'adresse).",
+          "Valide pour ouvrir l'application dans sa propre fenêtre."
+        ],
+        androidIntro: "Épingle le compte à rebours sur l'écran d'accueil Android :",
+        androidSteps: [
+          "Ouvre la page dans <strong>Chrome</strong> ou <strong>Samsung Internet</strong>.",
+          "Appuie sur <strong>Installer</strong> ou sur le menu <strong>⋮</strong>.",
+          "Choisis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>."
+        ],
+        iosIntro: "Sur iPhone ou iPad (Safari) :",
+        iosSteps: [
+          "Ouvre cette page dans <strong>Safari</strong>.",
+          "Appuie sur <strong>Partager</strong> (carré avec flèche vers le haut).",
+          "Appuie sur <strong>Sur l'écran d'accueil</strong>, puis sur <strong>Ajouter</strong>."
+        ],
+        installGuideNote: "Astuce : une fois hébergée en HTTPS (GitHub Pages), le bouton « Installer » déclenche l'installation directe.",
+        nativeInstallLabel: "Installer maintenant",
+        closeDoneBtn: "OK",
+        deleteTitle: "Supprimer",
+        toastAdded: "Examen ajouté !",
+        toastDeleted: "Examen supprimé.",
+        toastInvalidDate: "Choisis une date valide.",
+        toastAlreadyInstalled: "Application déjà installée.",
+        toastInstalledSuccess: "Application installée !",
+        locale: "fr-FR"
+      },
+      en: {
+        pageTitle: "COUNTDOWN",
+        brandTitle: "COUNTDOWN",
+        bgBtn: "Wallpaper",
+        bgTitle: "Change wallpaper (Gallery)",
+        resetBgTitle: "Reset to default wallpaper",
+        toastBgUpdated: "Wallpaper updated!",
+        toastBgSession: "Wallpaper applied for this session (large file).",
+        toastBgReset: "Default wallpaper restored.",
+        toastBgError: "Could not load this image.",
+        installBtn: "Install",
+        addBtn: "Add",
+        cinemaBtn: "Cinema",
+        exitCinema: "Show Interface",
+        days: "DAYS",
+        hours: "HOURS",
+        mins: "MIN",
+        secs: "SEC",
+        dayShort: "D",
+        passed: "FINISHED",
+        noExamTag: "NO EXAM SCHEDULED",
+        emptyBadge: "✦ CLEAN SLATE",
+        emptyTitle: "No subjects scheduled yet",
+        emptyDesc: "You don't have any exams saved yet. Add your first subject and date to start the countdown.",
+        emptyPlanBtn: "+ Schedule my first exam",
+        modalTitle: "Add an Exam",
+        lblExamName: "Exam / Subject Name",
+        placeholderName: "e.g. Discrete Modelling",
+        lblExamDate: "Exam Date & Time",
+        cancelBtn: "Cancel",
+        saveBtn: "Save",
+        installModalTitle: "Install to Home Screen",
+        tabLaptop: "💻 Laptop",
+        tabAndroid: "🤖 Android",
+        tabIos: "🍎 iPhone / iPad",
+        laptopIntro: "Add this page as a desktop app on Windows, macOS, or Linux:",
+        laptopSteps: [
+          "Open this page in <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Brave</strong>.",
+          "Click <strong>Install</strong> (or the install icon in the address bar).",
+          "Confirm to launch it in its own window."
+        ],
+        androidIntro: "Pin the countdown to your Android home screen:",
+        androidSteps: [
+          "Open the page in <strong>Chrome</strong> or <strong>Samsung Internet</strong>.",
+          "Tap <strong>Install</strong> or open the <strong>⋮</strong> menu.",
+          "Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>."
+        ],
+        iosIntro: "On iPhone or iPad (Safari):",
+        iosSteps: [
+          "Open this page in <strong>Safari</strong>.",
+          "Tap <strong>Share</strong> (square with upward arrow).",
+          "Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>."
+        ],
+        installGuideNote: "Tip: once hosted over HTTPS (GitHub Pages), the « Install » button triggers native installation.",
+        nativeInstallLabel: "Install now",
+        closeDoneBtn: "OK",
+        deleteTitle: "Delete",
+        toastAdded: "Exam added!",
+        toastDeleted: "Exam removed.",
+        toastInvalidDate: "Choose a valid date.",
+        toastAlreadyInstalled: "App is already installed.",
+        toastInstalledSuccess: "App installed!",
+        locale: "en-US"
+      },
+      de: {
+        pageTitle: "COUNTDOWN",
+        brandTitle: "COUNTDOWN",
+        bgBtn: "Hintergrund",
+        bgTitle: "Hintergrundbild ändern (Galerie)",
+        resetBgTitle: "Standard-Hintergrund wiederherstellen",
+        toastBgUpdated: "Hintergrundbild aktualisiert!",
+        toastBgSession: "Hintergrund für diese Sitzung übernommen (große Datei).",
+        toastBgReset: "Standard-Hintergrund wiederhergestellt.",
+        toastBgError: "Bild konnte nicht geladen werden.",
+        installBtn: "Installieren",
+        addBtn: "Hinzufügen",
+        cinemaBtn: "Kinomodus",
+        exitCinema: "Oberfläche zeigen",
+        days: "TAGE",
+        hours: "STD",
+        mins: "MIN",
+        secs: "SEK",
+        dayShort: "T",
+        passed: "BEENDET",
+        noExamTag: "KEINE PRÜFUNG GEPLANT",
+        emptyBadge: "✦ LEERER START",
+        emptyTitle: "Noch kein Fach eingeplant",
+        emptyDesc: "Du hast noch keine Prüfung gespeichert. Plane dein erstes Fach und Datum, um den Countdown zu starten.",
+        emptyPlanBtn: "+ Erste Prüfung einplanen",
+        modalTitle: "Prüfung hinzufügen",
+        lblExamName: "Name der Prüfung / des Moduls",
+        placeholderName: "z. B. Discrete Modelling",
+        lblExamDate: "Datum und Uhrzeit der Prüfung",
+        cancelBtn: "Abbrechen",
+        saveBtn: "Speichern",
+        installModalTitle: "Zum Startbildschirm hinzufügen",
+        tabLaptop: "💻 Laptop",
+        tabAndroid: "🤖 Android",
+        tabIos: "🍎 iPhone / iPad",
+        laptopIntro: "Füge diese Seite als Desktop-App unter Windows, macOS oder Linux hinzu:",
+        laptopSteps: [
+          "Öffne diese Seite in <strong>Chrome</strong>, <strong>Edge</strong> oder <strong>Brave</strong>.",
+          "Klicke auf <strong>Installieren</strong> (oder auf das Installationssymbol in der Adressleiste).",
+          "Bestätige, um sie im eigenen Fenster zu öffnen."
+        ],
+        androidIntro: "Hefte den Countdown auf deinen Android-Startbildschirm:",
+        androidSteps: [
+          "Öffne die Seite in <strong>Chrome</strong> oder <strong>Samsung Internet</strong>.",
+          "Tippe auf <strong>Installieren</strong> oder das <strong>⋮</strong>-Menü.",
+          "Wähle <strong>App installieren</strong> oder <strong>Zum Startbildschirm hinzufügen</strong>."
+        ],
+        iosIntro: "Auf iPhone oder iPad (Safari):",
+        iosSteps: [
+          "Öffne diese Seite in <strong>Safari</strong>.",
+          "Tippe auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben).",
+          "Tippe auf <strong>Zum Home-Bildschirm</strong> und dann auf <strong>Hinzufügen</strong>."
+        ],
+        installGuideNote: "Tipp: Sobald die Seite über HTTPS gehostet ist (GitHub Pages), startet « Installieren » die direkte Installation.",
+        nativeInstallLabel: "Jetzt installieren",
+        closeDoneBtn: "OK",
+        deleteTitle: "Löschen",
+        toastAdded: "Prüfung hinzugefügt!",
+        toastDeleted: "Prüfung entfernt.",
+        toastInvalidDate: "Wähle ein gültiges Datum.",
+        toastAlreadyInstalled: "App ist bereits installiert.",
+        toastInstalledSuccess: "App installiert!",
+        locale: "de-DE"
+      }
+    };
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); return true; } catch { return false; }
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    let currentLang = safeGetStorage(LANG_KEY) || "fr";
+    if (!I18N[currentLang]) currentLang = "fr";
+
+    let currentTheme = safeGetStorage(THEME_KEY) || "mono";
+    if (!THEMES.includes(currentTheme)) currentTheme = "mono";
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
+    }
+
+    function applyTheme(theme, notify = false) {
+      currentTheme = theme;
+      document.body.setAttribute("data-theme", theme);
+      safeSetStorage(THEME_KEY, theme);
+      document.getElementById("themeBtnText").textContent = theme.toUpperCase();
+      if (notify) showToast(`LED :: ${theme.toUpperCase()}`);
+    }
+
+    function cycleTheme() {
+      const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
+      applyTheme(next, true);
+    }
+
+    const customBgLayer = document.getElementById("customBgLayer");
+    const bgFileInput = document.getElementById("bgFileInput");
+    const changeBgBtn = document.getElementById("changeBgBtn");
+    const resetBgBtn = document.getElementById("resetBgBtn");
+
+    function applyCustomBg(dataUrl) {
+      if (!dataUrl) {
+        customBgLayer.style.backgroundImage = "";
+        document.body.classList.remove("has-custom-bg");
+        return;
+      }
+      customBgLayer.style.backgroundImage = `url("${dataUrl}")`;
+      document.body.classList.add("has-custom-bg");
+    }
+
+    function loadSavedWallpaper() {
+      const saved = safeGetStorage(BG_KEY);
+      if (saved) applyCustomBg(saved);
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 1920, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read_error"));
+        reader.onload = (ev) => {
+          const rawUrl = ev.target.result;
+          const img = new Image();
+          img.onerror = () => resolve(rawUrl);
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const off = document.createElement("canvas");
+            off.width = width;
+            off.height = height;
+            const c = off.getContext("2d");
+            c.drawImage(img, 0, 0, width, height);
+            try {
+              resolve(off.toDataURL("image/jpeg", quality));
+            } catch {
+              resolve(rawUrl);
+            }
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    changeBgBtn.addEventListener("click", () => {
+      bgFileInput.value = "";
+      bgFileInput.click();
+    });
+
+    bgFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !file.type.startsWith("image/")) {
+        if (file) showToast(t("toastBgError"));
+        return;
+      }
+      try {
+        const dataUrl = await compressImageToDataUrl(file);
+        applyCustomBg(dataUrl);
+        if (safeSetStorage(BG_KEY, dataUrl)) {
+          showToast(t("toastBgUpdated"));
+        } else {
+          showToast(t("toastBgSession"));
+        }
+      } catch {
+        showToast(t("toastBgError"));
+      }
+    });
+
+    resetBgBtn.addEventListener("click", () => {
+      safeRemoveStorage(BG_KEY);
+      applyCustomBg(null);
+      showToast(t("toastBgReset"));
+    });
+
+    function loadExams() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(i => i && i.id && i.name && i.date) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveExams() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(exams));
+    }
+
+    let exams = loadExams();
+    let selectedId = exams[0]?.id || null;
+
+    const holoCard = document.getElementById("holoCard");
+    const holoExamName = document.getElementById("holoExamName");
+    const ddEl = document.getElementById("dd");
+    const hhEl = document.getElementById("hh");
+    const mmEl = document.getElementById("mm");
+    const ssEl = document.getElementById("ss");
+    const examStrip = document.getElementById("examStrip");
+    const hudBottom = document.getElementById("hudBottom");
+    const emptyInviteOverlay = document.getElementById("emptyInviteOverlay");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+    }
+
+    function formatShortDate(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString(t("locale"), { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function getBreakdown(targetIso) {
+      const diff = new Date(targetIso).getTime() - Date.now();
+      if (diff <= 0) return { passed: true, days: 0, hours: 0, mins: 0, secs: 0 };
+      const totalSecs = Math.floor(diff / 1000);
+      return {
+        passed: false,
+        days: Math.floor(totalSecs / 86400),
+        hours: Math.floor((totalSecs % 86400) / 3600),
+        mins: Math.floor((totalSecs % 3600) / 60),
+        secs: totalSecs % 60
+      };
+    }
+
+    function triggerSurge() {
+      holoCard.classList.remove("surge");
+      void holoCard.offsetWidth;
+      holoCard.classList.add("surge");
+    }
+
+    function syncEmptyState() {
+      const isEmpty = exams.length === 0;
+      emptyInviteOverlay.classList.toggle("active", isEmpty);
+      hudBottom.classList.toggle("hidden-empty", isEmpty);
+    }
+
+    function renderGuideSteps(containerId, stepsArr) {
+      document.getElementById(containerId).innerHTML = stepsArr
+        .map((html, idx) => `<li><span class="step-badge">${idx + 1}</span><span>${html}</span></li>`)
+        .join("");
+    }
+
+    function applyLanguage(lang, skipToast = false) {
+      currentLang = I18N[lang] ? lang : "fr";
+      safeSetStorage(LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      document.title = t("pageTitle");
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      document.getElementById("brandTitle").textContent = t("brandTitle");
+      document.getElementById("bgBtnText").textContent = t("bgBtn");
+      changeBgBtn.title = t("bgTitle");
+      resetBgBtn.title = t("resetBgTitle");
+      document.getElementById("installBtnText").textContent = t("installBtn");
+      document.getElementById("addBtnText").textContent = t("addBtn");
+      document.getElementById("cinemaBtnText").textContent = t("cinemaBtn");
+      document.getElementById("exitCinemaLabel").textContent = t("exitCinema");
+      document.getElementById("lblDays").textContent = t("days");
+      document.getElementById("lblHours").textContent = t("hours");
+      document.getElementById("lblMins").textContent = t("mins");
+      document.getElementById("lblSecs").textContent = t("secs");
+      document.getElementById("emptyBadge").textContent = t("emptyBadge");
+      document.getElementById("emptyTitle").textContent = t("emptyTitle");
+      document.getElementById("emptyDesc").textContent = t("emptyDesc");
+      document.getElementById("emptyPlanBtnText").textContent = t("emptyPlanBtn");
+      document.getElementById("modalTitle").textContent = t("modalTitle");
+      document.getElementById("lblExamName").textContent = t("lblExamName");
+      document.getElementById("examNameInput").placeholder = t("placeholderName");
+      document.getElementById("lblExamDate").textContent = t("lblExamDate");
+      document.getElementById("cancelModalBtn").textContent = t("cancelBtn");
+      document.getElementById("saveExamBtn").textContent = t("saveBtn");
+      document.getElementById("installModalTitle").textContent = t("installModalTitle");
+      document.getElementById("tabLaptop").textContent = t("tabLaptop");
+      document.getElementById("tabAndroid").textContent = t("tabAndroid");
+      document.getElementById("tabIos").textContent = t("tabIos");
+      document.getElementById("laptopIntro").textContent = t("laptopIntro");
+      document.getElementById("androidIntro").textContent = t("androidIntro");
+      document.getElementById("iosIntro").textContent = t("iosIntro");
+      renderGuideSteps("laptopSteps", t("laptopSteps"));
+      renderGuideSteps("androidSteps", t("androidSteps"));
+      renderGuideSteps("iosSteps", t("iosSteps"));
+      document.getElementById("installGuideNote").textContent = t("installGuideNote");
+      document.getElementById("nativeInstallLabel").textContent = t("nativeInstallLabel");
+      document.getElementById("closeInstallDoneBtn").textContent = t("closeDoneBtn");
+
+      renderStrip();
+      updateClock();
+      if (!skipToast) showToast(currentLang.toUpperCase());
+    }
+
+    function renderStrip() {
+      syncEmptyState();
+      if (exams.length === 0) {
+        examStrip.innerHTML = "";
+        return;
+      }
+      const sorted = [...exams].sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (!sorted.some(e => e.id === selectedId)) selectedId = sorted[0]?.id || null;
+
+      examStrip.innerHTML = "";
+      sorted.forEach(exam => {
+        const b = getBreakdown(exam.date);
+        const chip = document.createElement("div");
+        chip.className = "exam-chip" + (exam.id === selectedId ? " active" : "");
+        chip.dataset.id = exam.id;
+
+        const top = document.createElement("div");
+        top.className = "exam-chip-top";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "exam-chip-name";
+        nameSpan.textContent = exam.name;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger-ghost";
+        delBtn.textContent = "✕";
+        delBtn.title = t("deleteTitle");
+        delBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          exams = exams.filter(item => item.id !== exam.id);
+          if (selectedId === exam.id) selectedId = exams[0]?.id || null;
+          saveExams();
+          renderStrip();
+          updateClock();
+          triggerSurge();
+          showToast(t("toastDeleted"));
+        });
+
+        top.append(nameSpan, delBtn);
+
+        const dateDiv = document.createElement("div");
+        dateDiv.className = "exam-chip-date";
+        dateDiv.textContent = formatShortDate(exam.date);
+
+        const daysDiv = document.createElement("div");
+        daysDiv.className = "exam-chip-days";
+        daysDiv.textContent = b.passed ? t("passed") : `${b.days}${t("dayShort")} · ${pad2(b.hours)}:${pad2(b.mins)}:${pad2(b.secs)}`;
+
+        chip.append(top, dateDiv, daysDiv);
+        chip.addEventListener("click", () => {
+          if (selectedId !== exam.id) {
+            selectedId = exam.id;
+            renderStrip();
+            updateClock();
+            triggerSurge();
+          }
+        });
+        examStrip.appendChild(chip);
+      });
+    }
+
+    function updateClock() {
+      if (exams.length === 0) {
+        holoExamName.textContent = t("noExamTag");
+        ddEl.textContent = hhEl.textContent = mmEl.textContent = ssEl.textContent = "00";
+        return;
+      }
+      const activeExam = exams.find(e => e.id === selectedId) || exams[0];
+      holoExamName.textContent = activeExam.name;
+      const b = getBreakdown(activeExam.date);
+      ddEl.textContent = pad2(b.days);
+      hhEl.textContent = pad2(b.hours);
+      mmEl.textContent = pad2(b.mins);
+      ssEl.textContent = pad2(b.secs);
+    }
+
+    setInterval(() => {
+      updateClock();
+      exams.forEach(exam => {
+        const chip = examStrip.querySelector(`.exam-chip[data-id="${exam.id}"] .exam-chip-days`);
+        if (chip) {
+          const b = getBreakdown(exam.date);
+          chip.textContent = b.passed ? t("passed") : `${b.days}${t("dayShort")} · ${pad2(b.hours)}:${pad2(b.mins)}:${pad2(b.secs)}`;
+        }
+      });
+    }, 1000);
+
+    document.getElementById("themeBtn").addEventListener("click", cycleTheme);
+    document.getElementById("wallLogo").addEventListener("click", cycleTheme);
+
+    function triggerScreenGlitch(el) {
+      el.classList.remove("screen-glitch");
+      void el.offsetWidth;
+      el.classList.add("screen-glitch");
+      showToast(GEEK_LOGS[Math.floor(Math.random() * GEEK_LOGS.length)]);
+    }
+
+    document.getElementById("projectorScreen").addEventListener("click", function () { triggerScreenGlitch(this); });
+    document.getElementById("deskMonitors").addEventListener("click", function () { triggerScreenGlitch(this); });
+
+    const roomStage = document.getElementById("roomStage");
+    window.addEventListener("mousemove", (e) => {
+      const tx = ((e.clientX / window.innerWidth) - 0.5) * -14;
+      const ty = ((e.clientY / window.innerHeight) - 0.5) * -10;
+      roomStage.style.transform = `translate(${tx}px, ${ty}px)`;
+    });
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById("toggleCinemaBtn").addEventListener("click", () => document.body.classList.add("cinema-mode"));
+    document.getElementById("exitCinemaBtn").addEventListener("click", () => document.body.classList.remove("cinema-mode"));
+
+    const addModal = document.getElementById("addModal");
+    const examNameInput = document.getElementById("examNameInput");
+    const examDateInput = document.getElementById("examDateInput");
+
+    function openAddModal() {
+      const d = new Date(Date.now() + 7 * 86400000);
+      d.setHours(9, 0, 0, 0);
+      examDateInput.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      examNameInput.value = "";
+      addModal.classList.add("open");
+      examNameInput.focus();
+    }
+
+    function closeAddModal() { addModal.classList.remove("open"); }
+
+    document.getElementById("openAddModalBtn").addEventListener("click", openAddModal);
+    document.getElementById("emptyPlanBtn").addEventListener("click", openAddModal);
+    document.getElementById("closeModalBtn").addEventListener("click", closeAddModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeAddModal);
+    addModal.addEventListener("click", (e) => { if (e.target === addModal) closeAddModal(); });
+
+    document.getElementById("addExamForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = examNameInput.value.trim();
+      const parsed = new Date(examDateInput.value);
+      if (!name || Number.isNaN(parsed.getTime())) {
+        showToast(t("toastInvalidDate"));
+        return;
+      }
+      const newExam = { id: "ex-" + Date.now(), name, date: parsed.toISOString() };
+      exams.push(newExam);
+      selectedId = newExam.id;
+      saveExams();
+      renderStrip();
+      updateClock();
+      triggerSurge();
+      closeAddModal();
+      showToast(t("toastAdded"));
+    });
+
+    const installAppBtn = document.getElementById("installAppBtn");
+    const installModal = document.getElementById("installModal");
+    const triggerNativeInstallBtn = document.getElementById("triggerNativeInstallBtn");
+    let deferredInstallPrompt = null;
+
+    function isStandaloneMode() {
+      try {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      } catch {
+        return false;
+      }
+    }
+
+    function selectGuideTab(tabName) {
+      document.querySelectorAll(".guide-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === tabName));
+      document.querySelectorAll(".guide-panel").forEach(panel => panel.classList.toggle("active", panel.id === "panel-" + tabName));
+    }
+
+    function openInstallModal() {
+      if (isStandaloneMode()) { showToast(t("toastAlreadyInstalled")); return; }
+      const ua = navigator.userAgent || "";
+      selectGuideTab(/iPad|iPhone|iPod/i.test(ua) ? "ios" : /Android/i.test(ua) ? "android" : "laptop");
+      triggerNativeInstallBtn.style.display = deferredInstallPrompt ? "inline-flex" : "none";
+      installModal.classList.add("open");
+    }
+
+    document.querySelectorAll(".guide-tab").forEach(tab => tab.addEventListener("click", () => selectGuideTab(tab.dataset.tab)));
+    document.getElementById("closeInstallModalBtn").addEventListener("click", () => installModal.classList.remove("open"));
+    document.getElementById("closeInstallDoneBtn").addEventListener("click", () => installModal.classList.remove("open"));
+    installModal.addEventListener("click", (e) => { if (e.target === installModal) installModal.classList.remove("open"); });
+
+    async function runNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      triggerNativeInstallBtn.style.display = "none";
+      if (outcome === "accepted") {
+        installModal.classList.remove("open");
+        showToast(t("toastInstalledSuccess"));
+      }
+    }
+
+    triggerNativeInstallBtn.addEventListener("click", runNativeInstall);
+    installAppBtn.addEventListener("click", async () => {
+      if (isStandaloneMode()) showToast(t("toastAlreadyInstalled"));
+      else if (deferredInstallPrompt) await runNativeInstall();
+      else openInstallModal();
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      triggerNativeInstallBtn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAddModal();
+        installModal.classList.remove("open");
+        document.body.classList.remove("cinema-mode");
+      }
+    });
+
+    (function setupPwa() {
+      try {
+        if (isStandaloneMode()) installAppBtn.style.display = "none";
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0c10"/><rect x="76" y="76" width="360" height="360" rx="76" fill="none" stroke="#ffffff" stroke-width="18"/><text x="256" y="295" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="140" fill="#ffffff">00</text></svg>`;
+        const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+        const manifest = {
+          name: "COUNTDOWN",
+          short_name: "COUNTDOWN",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#090a0d",
+          theme_color: "#0b0c10",
+          icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        document.head.appendChild(link);
+      } catch {}
+    })();
+
+    const canvas = document.getElementById("particlesCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const mouse = { x: -999, y: -999 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      resizeCanvas();
+      particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        size: 1.2 + Math.random() * 2
+      }));
+    }
+
+    window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawParticles() {
+      try {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const accentColor = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#ffffff";
+        particles.forEach((p, i) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110) {
+            p.x += dx * 0.02;
+            p.y += dy * 0.02;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = accentColor;
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (d < 105) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = accentColor;
+              ctx.globalAlpha = (1 - d / 105) * 0.14;
+              ctx.stroke();
+            }
+          }
+        });
+        ctx.globalAlpha = 1;
+      } catch {}
+      requestAnimationFrame(drawParticles);
+    }
+
+    applyTheme(currentTheme, false);
+    applyLanguage(currentLang, true);
+    loadSavedWallpaper();
+    initParticles();
+    drawParticles();
+  </script>
+</body>
+</html>
